@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Movie Search (TMDB)</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:24px}
+    input,button{padding:8px;margin-right:8px}
+    .movie{border-bottom:1px solid #ddd;padding:8px 0}
+  </style>
+</head>
+<body>
+  <h1>Movie Search (TMDB)</h1>
+  <form id="searchForm">
+    <input id="q" placeholder="Search movie title" />
+    <button type="submit">Search</button>
+  </form>
+  <div id="results"></div>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const results = document.getElementById('results');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('q').value.trim();
+      results.innerHTML = 'Loading...';
+      try {
+        const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(q)}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Request failed');
+        const list = json.data.results || [];
+        results.innerHTML = list.length ? list.map(m=>`<div class="movie"><strong>${m.title}</strong> (${m.release_date||'N/A'})<div>${m.overview||''}</div></div>`).join('') : 'No results';
+      } catch (err) {
+        results.innerHTML = '<span style="color:red">'+(err.message||err)+'</span>';
+      }
+    });
+  </script>
+</body>
+</html>
